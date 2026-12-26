@@ -9,7 +9,7 @@ Das Feature **Bounty-Push-Benachrichtigungen** ist ein Hintergrunddienst (Poller
 1. **Hintergrund-Abfragen & Veröffentlichung:** Das Script fragt alle 30 Sekunden im Hintergrund die aktiven Schlachten ab und veröffentlicht neue Kopfgelder auf den öffentlichen Länder- und Allianz-Topics (z. B. `wia-bounty-{allianz}-casc`).
 2. **Spiegelung auf dein persönliches Topic:** Ein Cross-Tab-Poller prüft im Hintergrund alle 3 Sekunden das öffentliche Topic, filtert die Kopfgelder basierend auf deinem eingestellten **Benachrichtigungs-Umfang** und spiegelt die zutreffenden Meldungen auf dein **Persönliches Topic** (z. B. `wia-user-{userId}`).
 3. **Tab-Deduplizierung & Sperren:** Wenn du WareEra in mehreren Browser-Tabs geöffnet hast, sorgt eine tabübergreifende Sperre (Lock) dafür, dass immer nur ein einziger Tab die Topics pollt und Spiegelfunktionen ausführt.
-4. **Lokale Anzeige (In-Game-Popup & Browser-Notif):** Zusätzlich zum ntfy-Push wird die Erkennung sofort im Spiel als In-Game-Toast oben mittig angezeigt (8s Dauer, Klick navigiert zur Schlacht) sowie als native Desktop-Benachrichtigung des Browsers ausgegeben.
+4. **Lokale Anzeige (In-Game-Popup & Browser-Notif):** Zusätzlich zum ntfy-Push wird die Erkennung sofort im Spiel als In-Game-Toast oben mittig angezeigt (8s Dauer, Klick navigiert zur Schlacht) sowie als native Desktop-Benachrichtigung des Browsers ausgegeben. Der Toast enthält zusätzlich zwei Quick-Open-Links: **⚔ Schlacht** (die Schlacht) und **👤 Profil** (die Profilseite des Bounty-Landes).
 
 ---
 

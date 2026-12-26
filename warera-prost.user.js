@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PROST
 // @namespace    https://github.com/beertierchen/warera-prost
-// @version      0.13.3
+// @version      0.14.0
 // @description  PROST-Personal Recommendation Overlay & Support Tool for WareEra. KEEP/SELL/SCRAP advice from local stats + official API market data. Optional official game API via your own key. No automation.
 // @author       beertierchen
 // @homepageURL  https://github.com/beertierchen/warera-prost
@@ -497,6 +497,10 @@
         bountyStatPool: 'Pool',
         bountyStatRate: 'Rate/1k',
         bountyPopupClose: 'Close',
+        bountyLinkBattle: 'Battle',
+        bountyLinkProfile: 'Profile',
+        bountyLinkBattleTitle: 'Open battle',
+        bountyLinkProfileTitle: 'Open profile of {country}',
         bountyTopicLinkLabel: 'Open topic',
         bountyLabelAll: 'Bounty',
         bountyLabelAllies: 'Ally-Bounty',
@@ -920,6 +924,10 @@
         bountyStatPool: 'Topf',
         bountyStatRate: 'Rate/1k',
         bountyPopupClose: 'Schließen',
+        bountyLinkBattle: 'Schlacht',
+        bountyLinkProfile: 'Profil',
+        bountyLinkBattleTitle: 'Schlacht öffnen',
+        bountyLinkProfileTitle: 'Profil von {country} öffnen',
         bountyTopicLinkLabel: 'Topic öffnen',
         bountyLabelAll: 'Kopfgeld',
         bountyLabelAllies: 'Ally-Bounty',
@@ -19616,6 +19624,14 @@ function checkInventoryDeltaWear() {
       .wia-bt-val { font-size: 15px; font-weight: 700; color: #f9fafb; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, Consolas, monospace; }
       .wia-bt-val.money { color: #fbbf24; }
       .wia-bt-dot, .wia-bt-amt { display: none; }
+      /* ── quick-open links (battle + bounty-country profile) ── */
+      .wia-bt-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(148,163,184,.18); }
+      .wia-bt-link {
+        display: inline-flex; align-items: center; gap: 5px; padding: 1px 0;
+        color: #93c5fd; font-size: 12px; font-weight: 700; line-height: 1.3; text-decoration: none;
+      }
+      .wia-bt-link:hover { color: #bfdbfe; text-decoration: underline; }
+      .wia-bt-link:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; border-radius: 3px; }
       /* ── compact fallback (variant C) — JS adds .compact when innerWidth < 430 ── */
       .wia-bounty-toast.compact { display: flex; align-items: center; gap: 12px; width: auto; padding: 11px 34px 11px 14px; }
       .wia-bounty-toast.compact .wia-bt-head, .wia-bounty-toast.compact .wia-bt-stats { display: none; }
@@ -19624,9 +19640,37 @@ function checkInventoryDeltaWear() {
       .wia-bounty-toast.compact .wia-bt-action { font-size: 14px; }
       .wia-bounty-toast.compact .wia-bt-ctx { margin-top: 2px; font-size: 12px; }
       .wia-bounty-toast.compact .wia-bt-amt { display: block; font-size: 15px; font-weight: 800; color: #fbbf24; flex: none; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .wia-bounty-toast.compact .wia-bt-links { margin-top: 4px; padding-top: 0; border-top: 0; gap: 4px 14px; }
+      .wia-bounty-toast.compact .wia-bt-link { font-size: 11px; }
       @keyframes wia-bt-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) { .wia-bounty-toast { animation: none; } }
     `);
+  }
+
+  // Quick-Open: one-click targets for the bounty toast — the battle and the
+  // bounty country's profile. A missing id yields no link instead of a dead one.
+  function bountyQuickLinks(bounty, allyCountry) {
+    const links = [];
+    if (!bounty) return links;
+    if (bounty.battleId) {
+      links.push({
+        kind: 'battle',
+        href: `https://app.warera.io/battle/${encodeURIComponent(String(bounty.battleId))}`,
+        label: t('bountyLinkBattle'),
+        title: t('bountyLinkBattleTitle'),
+        icon: '⚔'
+      });
+    }
+    if (bounty.country) {
+      links.push({
+        kind: 'profile',
+        href: `https://app.warera.io/country/${encodeURIComponent(String(bounty.country))}`,
+        label: t('bountyLinkProfile'),
+        title: t('bountyLinkProfileTitle', { country: allyCountry || bounty.country }),
+        icon: '👤'
+      });
+    }
+    return links;
   }
 
   async function showBountyPopup(bounty) {
@@ -19651,6 +19695,14 @@ function checkInventoryDeltaWear() {
       const actionHtml = `${bountyEsc(t('bountyPopupAction'))} <span class="wia-bt-ally">${bountyEsc(allyCountry)}</span>`;
       const ctxText = t('bountyPopupContext', { side: sideLabel, opponent });
       const closeBtn = `<button class="wia-bt-close" aria-label="${bountyEsc(t('bountyPopupClose'))}">×</button>`;
+      const quickLinks = bountyQuickLinks(bounty, allyCountry);
+      const linksRow = quickLinks.length
+        ? `<span class="wia-bt-links">${quickLinks.map((l) =>
+            `<a class="wia-bt-link" href="${bountyEsc(l.href)}" title="${bountyEsc(l.title)}" aria-label="${bountyEsc(l.title)}">` +
+              `<span aria-hidden="true">${l.icon}</span>${bountyEsc(l.label)}` +
+            `</a>`
+          ).join('')}</span>`
+        : '';
       const compact = (PAGE_WINDOW.innerWidth || 9999) < BOUNTY_POPUP_COMPACT_PX;
 
       const toast = doc.createElement('div');
@@ -19663,6 +19715,7 @@ function checkInventoryDeltaWear() {
           `<span class="wia-bt-col">` +
             `<span class="wia-bt-action">${actionHtml}</span>` +
             `<span class="wia-bt-ctx">${bountyEsc(ctxText)} · ${bountyEsc(rate)}/1k</span>` +
+            linksRow +
           `</span>` +
           `<span class="wia-bt-amt">${bountyEsc(pool)}</span>`;
       } else {
@@ -19673,8 +19726,13 @@ function checkInventoryDeltaWear() {
           `<div class="wia-bt-stats">` +
             `<div class="wia-bt-stat"><span class="wia-bt-lbl">${bountyEsc(t('bountyStatPool'))}</span><span class="wia-bt-val money">${bountyEsc(pool)}</span></div>` +
             `<div class="wia-bt-stat"><span class="wia-bt-lbl">${bountyEsc(t('bountyStatRate'))}</span><span class="wia-bt-val">${bountyEsc(rate)}</span></div>` +
-          `</div>`;
+          `</div>` +
+          linksRow;
       }
+
+      // Quick-Open links navigate on their own; stop the toast-level battle
+      // redirect from also firing on a link click.
+      toast.querySelectorAll('.wia-bt-link').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
 
       const url = `https://app.warera.io/battle/${bounty.battleId}`;
       const dismiss = () => { if (toast.parentNode) toast.parentNode.removeChild(toast); };

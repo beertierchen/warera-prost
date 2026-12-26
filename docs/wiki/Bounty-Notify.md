@@ -9,7 +9,7 @@ The **Bounty Push Notifications** feature is a background poller that checks for
 1. **Background Polling & Publishing:** The script polls active battles in the background every 30 seconds and publishes newly detected bounties to community channels (e.g., `wia-bounty-{alliance}-casc`).
 2. **Mirroring to your Personal Topic:** A cross-tab background poller checks the community topic every 3 seconds, filters the entries based on your configured **Notification Scope**, and mirrors matching alerts to your **Personal Topic** (e.g. `wia-user-{userId}`).
 3. **Tab Deduplication & Locks:** If you have WareEra open in multiple browser tabs, a cross-tab lock ensures only one tab polls the topics and mirrors the alerts at any given time.
-4. **Local Display (In-Game Popup & Browser Notification):** In addition to the ntfy push notification, bounty detections are immediately shown as a styled, stackable in-game popup toast at the top center of the page (8s duration, click redirects to the battle) and as a native desktop browser notification.
+4. **Local Display (In-Game Popup & Browser Notification):** In addition to the ntfy push notification, bounty detections are immediately shown as a styled, stackable in-game popup toast at the top center of the page (8s duration, click redirects to the battle) and as a native desktop browser notification. The toast also carries two quick-open links: **⚔ Battle** (the battle) and **👤 Profile** (the bounty country's profile page).
 
 ---
 
