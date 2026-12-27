@@ -19686,7 +19686,7 @@ function checkInventoryDeltaWear() {
         resolveCountryName(bounty.country)
       ]);
       const sideLabel = t(bounty.side === 'attacker' ? 'bountyAttackerSide' : 'bountyDefenderSide');
-      logNotification('Bounty', allyCountry + ' (' + sideLabel + ') ' + fmt(bounty.moneyPool || 0) + ' · ' + fmt(bounty.ratePer1k || 0) + '/1k', '/battle/' + bounty.battleId);
+      logNotification('Bounty', allyCountry + ' (' + sideLabel + ') ' + fmt(bounty.moneyPool || 0) + ' · ' + fmt(bounty.ratePer1k || 0) + '/1k', bounty.battleId ? '/battle/' + bounty.battleId : null);
       const scope = CONFIG.bountyScope || 'cascade';
       const chip = scope === 'all' ? t('bountyLabelAll') : scope === 'allies' ? t('bountyLabelAllies') : t('bountyLabelCascade');
       const opponent = bounty.side === 'attacker' ? defender : attacker;
@@ -19734,10 +19734,11 @@ function checkInventoryDeltaWear() {
       // redirect from also firing on a link click.
       toast.querySelectorAll('.wia-bt-link').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
 
-      const url = `https://app.warera.io/battle/${bounty.battleId}`;
+      const url = bounty.battleId ? `https://app.warera.io/battle/${bounty.battleId}` : null;
       const dismiss = () => { if (toast.parentNode) toast.parentNode.removeChild(toast); };
       toast.addEventListener('click', (e) => {
         if (e.target && e.target.classList && e.target.classList.contains('wia-bt-close')) { dismiss(); return; }
+        if (!url) return;   // country-only toast: nothing to navigate to; quick-open links navigate on their own
         if (e.ctrlKey || e.metaKey || e.button === 1) {
           try { PAGE_WINDOW.open(url, '_blank'); } catch (_) {}
         } else {

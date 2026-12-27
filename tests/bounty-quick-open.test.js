@@ -234,6 +234,29 @@ function makeEnv({ locale = 'en', innerWidth = 1280, names = {} } = {}) {
     console.log('quick-open: partial bounty edge cases OK');
   }
 
+  // ── country-only toast: no dead navigation from the toast body ──
+  {
+    const env = makeEnv({ names: { C1: 'Beerland' } });
+    await env.showBountyPopup({ side: 'attacker', country: 'C1', attackerCountry: 'X1', defenderCountry: 'C1', effectiveAt: '2026-12-26T10:00:00.000Z' });
+    const toast = env.body.children[0].children[0];
+    assert.ok(!toast.innerHTML.includes('/battle/'), 'country-only toast renders no battle link');
+    const notif = env.history.find((h) => h.src === 'Bounty');
+    assert.ok(notif, 'notification logged');
+    assert.strictEqual(notif.url, null, 'no battle url recorded for country-only bounty');
+
+    // Body click must not navigate to /battle/undefined.
+    toast.listeners.click[0]({ target: { classList: { contains: () => false } }, ctrlKey: false, metaKey: false, button: 0 });
+    assert.strictEqual(env.pageWindow.location.href, undefined, 'body click on country-only toast does not navigate');
+
+    // The profile link is still wired and stops propagation on its own.
+    const links = toast.querySelectorAll('.wia-bt-link');
+    assert.strictEqual(links.length, 1, 'profile link present');
+    let stopped = 0;
+    links[0].listeners.click[0]({ stopPropagation: () => { stopped++; } });
+    assert.strictEqual(stopped, 1, 'profile link click stops propagation');
+    console.log('quick-open: country-only toast has no dead navigation OK');
+  }
+
   // ── styles shipped with the links ──
   assert.ok(code.includes('.wia-bt-link {'), '.wia-bt-link base rule');
   assert.ok(code.includes('.wia-bt-link:focus-visible'), 'keyboard focus ring for links');
