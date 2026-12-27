@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-12-26 | Bounty Quick-Open (v0.14.0)
+
+**Geänderte Dateien:** `warera-prost.user.js`, `package.json`, `tests/bounty-quick-open.test.js`
+
+**Änderungen (Deutsch):**
+- **Neues Feature**: Bounty Quick-Open — das Bounty-Popup enthält jetzt zwei 1-Klick-Links: „⚔ Schlacht" öffnet direkt die Schlacht, „👤 Profil" öffnet die Profilseite des Bounty-Landes. Ein Klick auf einen Link löst die Toast-Weiterleitung nicht zusätzlich aus; fehlende IDs erzeugen keinen toten Link.
+- Die Links erscheinen sowohl im vollständigen als auch im kompakten Toast-Layout (schmale Viewports).
+
+**Changes (English):**
+- **New Feature**: Bounty Quick-Open — the bounty popup now carries two 1-click links: "⚔ Battle" opens the battle directly, "👤 Profile" opens the bounty country's profile page. Clicking a link no longer also fires the toast-level redirect; missing ids never render a dead link.
+- The links are present in both the full and the compact toast layout (narrow viewports).
+
 ## 2026-09-19 | Weapon Advisor Hotfix (v0.13.3)
 
 **Geänderte Dateien:** `warera-prost.user.js`
